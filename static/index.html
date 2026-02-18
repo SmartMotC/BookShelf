@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookShelf</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: #0a0a0a;
+            color: #e2e8f0;
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Анимированный фон */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
+            animation: bgShift 20s ease-in-out infinite;
+        }
+
+        @keyframes bgShift {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            33% { transform: scale(1.1) rotate(120deg); }
+            66% { transform: scale(1.1) rotate(240deg); }
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                linear-gradient(45deg, transparent 30%, rgba(0,0,0,0.4) 50%, transparent 70%),
+                linear-gradient(-45deg, transparent 30%, rgba(0,0,0,0.4) 50%, transparent 70%);
+            animation: stripeMove 8s linear infinite;
+        }
+
+        @keyframes stripeMove {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            padding: 24px 0;
+            backdrop-filter: blur(20px);
+            background: rgba(10, 10, 10, 0.8);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a78bfa 0%, #60a5fa 50%, #34d399 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 16px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.05);
+            color: #e2e8f0;
+            border-radius: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background: rgba(255,255,255,0.15);
+            border-color: rgba(255,255,255,0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        /* Main */
+        main {
+            padding: 80px 0;
+        }
+
+        .section {
+            margin-bottom: 80px;
+        }
+
+        .section-title {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Books Grid */
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .book-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            border-color: rgba(167, 139, 250, 0.5);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.4);
+            background: rgba(255,255,255,0.08);
+        }
+
+        .book-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #1e293b, #334155);
+        }
+
+        .book-info {
+            padding: 24px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #f8fafc;
+            line-height: 1.3;
+        }
+
+        .book-author {
+            color: #94a3b8;
+            font-size: 16px;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+
+        .book-pages {
+            margin-top: auto;
+            padding: 8px 16px;
+            background: rgba(167, 139, 250, 0.2);
+            color: #a78bfa;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            align-self: flex-start;
+            border: 1px solid rgba(167, 139, 250, 0.3);
+        }
+
+        /* Forms */
+        .form-container {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #e2e8f0;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            color: #e2e8f0;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #a78bfa;
+            box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.1);
+            background: rgba(255,255,255,0.12);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Users */
+        .users-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .user-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 24px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: rgba(15, 15, 23, 0.95);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 480px;
+            width: 90%;
+            backdrop-filter: blur(20px);
+            animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal h2 {
+            margin-bottom: 32px;
+            font-size: 28px;
+            font-weight: 700;
+            text-align: center;
+            background: linear-gradient(135deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .alert {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            font-weight: 500;
+            border-left: 4px solid;
+        }
+
+        .alert-success {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border-left-color: #22c55e;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border-left-color: #ef4444;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-inner {
+                flex-direction: column;
+                gap: 24px;
+                text-align: center;
+            }
+
+            .nav-buttons {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .books-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 28px;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,255,255,0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+
+    <header>
+        <div class="container">
+            <div class="header-inner">
+                <a href="#" class="logo">BookShelf</a>
+                <div class="nav-buttons">
+                    <button class="btn" onclick="openModal('login')">
+                        <i class="fas fa-sign-in-alt"></i> Войти
+                    </button>
+                    <button class="btn" onclick="openModal('register')">
+                        <i class="fas fa-user-plus"></i> Регистрация
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <section class="section">
+                <h1 class="section-title">BookShelf</h1>
+                <p style="font-size: 18px; color: #94a3b8; max-width: 600px; margin: 0 auto 60px;">
+                    Минималистичная библиотека для управления книгами
+                </p>
+
+                <div class="form-container">
+                    <form id="addBookForm" enctype="multipart/form-data">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Название</label>
+                                <input type="text" name="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Автор</label>
+                                <input type="text" name="author" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Страницы</label>
+                                <input type="number" name="pages" min="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Обложка</label>
+                                <input type="file" name="image" accept="image/*" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn" style="width: 100%; font-size: 16px; padding: 18px;">
+                            Добавить книгу
+                        </button>
+                    </form>
+                    <div id="addBookAlert"></div>
+                </div>
+            </section>
+
+            <section class="section">
+                <h2 class="section-title" style="margin-bottom: 40px;">Книги</h2>
+                <div id="booksList" class="books-grid"></div>
+            </section>
+
+            <section class="section">
+                <h2 class="section-title" style="margin-bottom: 40px;">Пользователи</h2>
+                <div id="usersList" class="users-grid"></div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <h2>Вход</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" name="password" required>
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <button type="button" class="btn" onclick="closeModal('login')" style="flex: 1;">Отмена</button>
+                    <button type="submit" class="btn" style="flex: 1;">Войти</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <h2>Регистрация</h2>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" name="password" required minlength="4">
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <button type="button" class="btn" onclick="closeModal('register')" style="flex: 1;">Отмена</button>
+                    <button type="submit" class="btn" style="flex: 1;">Зарегистрироваться</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Загрузка при старте
+        document.addEventListener('DOMContentLoaded', () => {
+            loadBooks();
+            loadUsers();
+        });
+
+        // Книги
+        async function loadBooks() {
+            try {
+                const response = await fetch('/api/books');
+                const books = await response.json();
+                displayBooks(books);
+            } catch (error) {
+                console.error('Ошибка загрузки книг:', error);
+            }
+        }
+
+        function displayBooks(books) {
+            const container = document.getElementById('booksList');
+            container.innerHTML = books.map(book => `
+                <div class="book-card" onclick="viewBook(${book.id})">
+                    <div class="book-image" style="background-image: url('/picture/${book.image}'); background-size: cover; background-position: center;">
+                        <img src="/picture/${book.image}" alt="${book.name}" style="opacity: 0; width: 100%; height: 100%;">
+                    </div>
+                    <div class="book-info">
+                        <div class="book-title">${book.name}</div>
+                        <div class="book-author">${book.author}</div>
+                        <div class="book-pages">${book.pages} страниц</div>
+                    </div>
+                </div>
+            `).join('') || '<div style="text-align:center; color:#64748b; padding:60px;">Книг пока нет</div>';
+        }
+
+        async function viewBook(id) {
+            try {
+                const response = await fetch(`/books/${id}`);
+                const book = await response.json();
+                if (typeof book === 'string') {
+                    alert(book);
+                } else {
+                    alert(`📖 ${book.name}\n👤 ${book.author}\n📄 ${book.pages} страниц`);
+                }
+            } catch (error) {
+                alert('Ошибка загрузки книги');
+            }
+        }
+
+        // Добавление книги
+        document.getElementById('addBookForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const alertDiv = document.getElementById('addBookAlert');
+
+            try {
+                const response = await fetch('/books/add_books', { method: 'POST', body: formData });
+                const result = await response.json();
+                alertDiv.innerHTML = `<div class="alert alert-success">${result.message}</div>`;
+                e.target.reset();
+                loadBooks();
+                setTimeout(() => alertDiv.innerHTML = '', 4000);
+            } catch (error) {
+                alertDiv.innerHTML = `<div class="alert alert-error">Ошибка добавления книги</div>`;
+            }
+        });
+
+        // Пользователи
+        async function loadUsers() {
+            try {
+                const users = [];
+                for (let i = 1; i <= 10; i++) {
+                    try {
+                        const response = await fetch(`/admins/${i}`);
+                        const user = await response.json();
+                        if (typeof user !== 'string') users.push(user);
+                        else break;
+                    } catch (e) { break; }
+                }
+                document.getElementById('usersList').innerHTML = users.map(user => `
+                    <div class="user-card">
+                        <div style="font-weight: 600; color: #a78bfa;">ID: ${user.id}</div>
+                        <div style="margin: 12px 0; color: #94a3b8;">${user.email}</div>
+                        <div style="color: #64748b; font-size: 14px;">• Зарегистрирован</div>
+                    </div>
+                `).join('') || '<div style="text-align:center; color:#64748b; padding:40px;">Пользователей пока нет</div>';
+            } catch (error) {
+                console.error('Ошибка загрузки пользователей:', error);
+            }
+        }
+
+        // Регистрация
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            try {
+                const response = await fetch('/users/add_users', { method: 'POST', body: formData });
+                const result = await response.text();
+                if (result.includes('Нет @!')) alert('Email должен содержать @');
+                else {
+                    alert('Аккаунт зарегистрирован!');
+                    closeModal('register');
+                    loadUsers();
+                }
+            } catch (error) {
+                alert('Ошибка регистрации');
+            }
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Вход в разработке');
+            closeModal('login');
+        });
+
+        // Модалки
+        function openModal(type) {
+            document.getElementById(`${type}Modal`).classList.add('active');
+        }
+
+        function closeModal(type) {
+            document.getElementById(`${type}Modal`).classList.remove('active');
+        }
+
+        window.onclick = (e) => {
+            if (e.target.classList.contains('modal')) closeModal(e.target.id.replace('Modal', ''));
+        };
+    </script>
+</body>
+</html>

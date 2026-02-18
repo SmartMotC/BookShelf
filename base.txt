@@ -1,0 +1,45 @@
+from fastapi import FastAPI, Form
+from fastapi.responses import HTMLResponse
+from fastapi.openapi.utils import status_code_ranges
+from pydantic import BaseModel
+import uvicorn
+
+app = FastAPI()
+
+book_title = [
+    {"id": 1, "name": "Python", "author": "Me", "pages": 10},
+    {"id": 2, "name": "PythonHacker", "author": "He", "pages": 54}
+]
+
+class Book(BaseModel):
+    name: str
+    author: str
+    pages: int
+
+# ⭐ ТОЛЬКО ЭТО ДОБАВИЛ
+@app.get("/", response_class=HTMLResponse)
+async def home():
+    with open("index.html", "r", encoding="utf-8") as f:
+        return HTMLResponse(content=f.read())
+
+# ТВОЙ КОД НИЖЕ БЕЗ ИЗМЕНЕНИЙ
+@app.get("/")
+def start():
+    return {"message": "Hi! Добро пожаловать в API"}
+
+@app.post("/books")
+async def add_book(book: Book):
+    book_title.append({
+        "id": len(book_title)+1,
+        "name": book.name,
+        "author": book.author,
+        "pages": book.pages
+    })
+    return {"message": book_title}
+
+@app.get("/books/{books_id}")
+def book_id(books_id: int):
+    return(book_title[books_id-1])
+
+if __name__ == "__main__":
+    uvicorn.run("main:app", reload=True)
